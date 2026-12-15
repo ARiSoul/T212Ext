@@ -47,6 +47,14 @@ What we know about the [Trading 212 public API](https://docs.trading212.com), as
 
 The old endpoints `account/info`, `account/cash`, `portfolio` and `portfolio/{ticker}` (used by T212Ext 1.x) are gone from the spec. Pies are deprecated.
 
+### Endpoints we do not use: orders
+
+Checked in the docs on 2026-12-15, never called: `POST /equity/orders/market` (50 / 1 min), `/limit`, `/stop` and `/stop_limit` (1 / 2 s each), `DELETE /equity/orders/{id}` (50 / 1 min) and `GET /equity/orders`.
+
+- **Not idempotent:** sending the same request twice may create two orders.
+- Orders execute only in the account's main currency, with at most 50 pending orders per ticker.
+- No stop loss or take profit attached to a position: a stop is an order of its own.
+
 ## Instrument logos (not part of the API)
 
 - Trading 212's apps show logos from a public bucket, by ticker: `https://trading212equities.s3.eu-central-1.amazonaws.com/{ticker}.png` (e.g. `AAPL_US_EQ.png`, 240×240 PNG). An unknown ticker answers 403. Checked on 2026-10-15.
@@ -112,11 +120,15 @@ The old endpoints `account/info`, `account/cash`, `portfolio` and `portfolio/{ti
 
 ## Terms of use
 
-[API Terms](https://www.trading212.com/legal-documentation/API-Terms_EN.pdf), last updated 17.10.2025:
+[API Terms](https://www.trading212.com/legal-documentation/API-Terms_EN.pdf), last updated 12.11.2026 (read on 2026-12-15):
 
 - **6.2:** the API is for your personal use. You may not make any part of it available to third parties.
 - **6.3:** apps "intended for use by other end-users" need Trading 212's **prior written consent**; without it, access is revoked.
 - **4.2:** no commercial services (agent, brokerage, asset management), no algorithmic trading, no repackaging or reselling of the API or its data, and no apps that replicate Trading 212.
+- **3.4:** the client may place orders through the API. T212Ext does not (CONVENTIONS.md, 2.6).
+- **11, "Algorithmic Trading"** (what 4.2 forbids): any trading where a computer algorithm determines by itself whether to start an order, its timing, price or quantity, or how to manage it afterwards, "with limited to no human intervention". So a bot is out. Orders that a person decides and confirms one by one are not named; ask Trading 212 in writing before building anything that suggests them.
+- **6.6:** automated use is allowed within the published rate limits.
+- **7.1(b):** the market data is not real-time.
 - **7.1(e):** market data may not be redistributed.
 - **9.1:** access can be cut at any time.
 - The Help Centre says Trading 212 has no official partnerships with third-party apps.
